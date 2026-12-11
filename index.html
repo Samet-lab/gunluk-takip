@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Günlük Takip</title>
+<meta name="theme-color" content="#07080a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <button class="back" id="back" type="button" hidden>‹ Daha fazla</button>
+    <div class="small" id="d-year"></div>
+    <h1 id="d-title"></h1>
+    <div class="count" id="d-count"></div>
+  </div>
+  <div class="months" id="months" hidden></div>
+  <div id="view-home"></div>
+  <div id="view-today" hidden></div>
+  <div id="view-spend" hidden></div>
+  <div id="view-summary" hidden></div>
+  <div id="view-more" hidden></div>
+  <div id="view-goals" hidden></div>
+  <div id="view-habits" hidden></div>
+  <div id="view-study" hidden></div>
+  <div id="view-journal" hidden></div>
+  <div id="view-income" hidden></div>
+  <div id="view-savings" hidden></div>
+  <div id="view-debts" hidden></div>
+  <div id="view-invest" hidden></div>
+  <div id="view-health" hidden></div>
+  <div id="view-reports" hidden></div>
+  <div id="view-archive" hidden></div>
+  <div id="view-settings" hidden></div>
+  <div class="note" id="note"></div>
+</div>
+
+<nav class="bar" aria-label="Ana menü">
+  <div class="bar-in">
+    <button class="nav" id="nav-home" aria-current="page" type="button">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Ana
+    </button>
+    <button class="nav" id="nav-today" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bugün
+    </button>
+    <button class="plus" id="open-add" type="button" aria-label="Ekle" disabled>
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button class="nav" id="nav-spend" type="button">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>Finans
+    </button>
+    <button class="nav" id="nav-more" type="button">
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/></svg>Daha fazla
+    </button>
+  </div>
+</nav>
+
+<div class="scrim" id="scrim" hidden>
+  <form class="sheet" id="sheet" autocomplete="off" role="dialog" aria-modal="true" aria-label="Yeni ekle">
+    <div class="kinds" id="kinds"></div>
+    <div style="position:relative">
+      <input class="field big" id="f-text" type="text" maxlength="140" required aria-label="Başlık" placeholder="Su iç">
+      <button class="chev" id="store-toggle" type="button" aria-label="Kayıtlı yerler" aria-expanded="false" hidden>
+        <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+    </div>
+    <div class="stores" id="store-list" hidden></div>
+
+    <div class="fl" id="fields-task">
+      <div class="two">
+        <label>Saat<input class="field" id="f-time" type="time"></label>
+        <label>Tarih<input class="field" id="f-date" type="date"></label>
+      </div>
+      <label class="toggle"><span>Her gün tekrarla</span><input type="checkbox" id="f-daily"></label>
+      <div class="legend" style="margin:-4px 0 4px">Telefon bildirimi için Ayarlar → Hatırlatıcıları takvime aktar.</div>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Öncelik</span><select class="field" id="f-pri"><option value="high">Yüksek</option><option value="mid" selected>Orta</option><option value="low">Düşük</option></select></label>
+      <label class="two" style="grid-template-columns:1fr" id="goal-pick"><span class="cap">Hedef</span><select class="field" id="f-goal"></select></label>
+    </div>
+
+    <div class="fl" id="fields-goal" hidden>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Bitiş tarihi (isteğe bağlı)</span><input class="field" id="f-due" type="date"></label>
+    </div>
+
+    <div class="fl" id="fields-habit" hidden>
+      <div class="two">
+        <label>Tekrar
+          <select class="field" id="h-per">
+            <option value="day">Her gün</option>
+            <option value="week">Haftada</option>
+            <option value="month">Ayda</option>
+          </select>
+        </label>
+        <label id="h-target-wrap" hidden>Kaç gün<input class="field" id="h-target" type="number" min="1" max="31" value="4" inputmode="numeric"></label>
+      </div>
+    </div>
+
+    <div class="fl" id="fields-spend" hidden>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Tutar (₺)</span><input class="field big" id="f-amount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Tarih</span><input class="field" id="e-date" type="date"></label>
+      <label class="two" style="grid-template-columns:1fr" id="cat-wrap"><span class="cap">Kategori</span><select class="field" id="f-cat"></select></label>
+      <input class="field" id="f-note" type="text" maxlength="80" placeholder="Not (isteğe bağlı)" aria-label="Not">
+    </div>
+
+    <div class="fl" id="fields-study" hidden>
+      <div class="two">
+        <label>Süre (dakika)<input class="field" id="s-min" type="number" min="1" max="1440" inputmode="numeric" placeholder="60"></label>
+        <label>Tarih<input class="field" id="s-date" type="date"></label>
+      </div>
+    </div>
+
+    <div class="fl" id="fields-book" hidden>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Toplam sayfa</span><input class="field" id="b-total" type="number" min="1" inputmode="numeric" placeholder="320"></label>
+    </div>
+
+    <div class="fl" id="fields-event" hidden>
+      <div class="two">
+        <label>Tür
+          <select class="field" id="ev-kind">
+            <option>Sınav</option>
+            <option>Ödev</option>
+            <option>Proje</option>
+            <option>Diğer</option>
+          </select>
+        </label>
+        <label>Tarih<input class="field" id="ev-date" type="date"></label>
+      </div>
+    </div>
+
+    <div class="fl" id="fields-saving" hidden>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Hedef tutar (₺)</span><input class="field big" id="sv-target" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+      <div class="two">
+        <label>Şu ana kadar (₺)<input class="field" id="sv-saved" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+        <label>Bitiş tarihi<input class="field" id="sv-due" type="date"></label>
+      </div>
+    </div>
+
+    <div class="fl" id="fields-debt" hidden>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Tür</span><select class="field" id="d-dir"><option value="owe">Ben borçluyum</option><option value="owed">Bana borçlu</option></select></label>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Tutar (₺)</span><input class="field big" id="d-amount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+      <div class="two">
+        <label>Vade<input class="field" id="d-due" type="date"></label>
+        <label>Not<input class="field" id="d-note" type="text" maxlength="60"></label>
+      </div>
+    </div>
+
+    <div class="fl" id="fields-trade" hidden>
+      <div class="two">
+        <label>İşlem<select class="field" id="t-side"><option value="buy">Alış</option><option value="sell">Satış</option></select></label>
+        <label>Tarih<input class="field" id="t-date" type="date"></label>
+      </div>
+      <div class="two">
+        <label>Adet<input class="field" id="t-qty" type="text" inputmode="decimal" placeholder="10" autocomplete="off"></label>
+        <label>Birim fiyat (₺)<input class="field" id="t-price" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+      </div>
+      <label class="two" style="grid-template-columns:1fr"><span class="cap">Komisyon (₺, isteğe bağlı)</span><input class="field" id="t-fee" type="text" inputmode="decimal" placeholder="0" autocomplete="off"></label>
+    </div>
+
+    <button class="submit" type="submit" id="f-submit">Ekle</button>
+  </form>
+</div>
+
+<script src="js/app.js"></script>
+<script>if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
+</body>
+</html>
